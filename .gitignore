@@ -1,0 +1,4 @@
+# pyc files in pycache
+__pycache__
+__pycache__/*
+
