@@ -34,6 +34,8 @@ def truncate(s: str, width: int) -> str:
 
     return result + "…"
 
+def chunk_text(s: str, width: int) -> list[str]:
+    return [s[i:i+width] for i in range(0, len(s), width)]
 
 def pad(s: str, width: int) -> str:
     return s + " " * max(0, width - display_width(s))
@@ -81,16 +83,29 @@ def render_table(rows, terminal_width):
     def line(values):
         result = acs("x")
         for value, width in zip(values, widths):
-            value = truncate(str(value), width)
             result += " " + pad(value, width) + " " + acs("x")
         return result
 
     print(border("l", "w", "k"))
     print(line(headers))
     print(border("t", "n", "u"))
+    
+    for i, datarow in enumerate(rows):
+        cols = [
+            chunk_text(str(col), width)
+            for col, width in zip(datarow, widths)
+        ]
+    
+        max_rows = max(map(len, cols))
+    
+        for idx in range(max_rows):
+            row = [
+                col[idx] if idx < len(col) else ""
+                for col in cols
+            ]
+            print(line(row)) 
 
-    for row in rows:
-        print(line(row))
+        if i < len(rows)-1: print(border("t", "n", "u"))
 
     print(border("m", "v", "j"))
 
