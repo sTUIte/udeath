@@ -1,21 +1,32 @@
-name: Auto-generate requirements.txt
+name: Auto-update requirements.txt
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
 
 permissions:
   contents: write
 
 jobs:
-  build:
+  update:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Generate requirements.txt
-        uses: ryan-rozario/pipreqs-action@master
+      - uses: actions/setup-python@v5
         with:
-          PROJECT_PATH: .
-          REQUIREMENT_PATH: requirements.txt
-          PROJECT_NAME: udeath
+          python-version: "3.x"
+
+      - run: pip install pipreqs
+
+      - run: pipreqs . --force --savepath requirements.txt
+
+      - name: Commit requirements.txt only
+        run: |
+          git add requirements.txt
+          git diff --cached --quiet || {
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "chore: update requirements.txt [skip ci]"
+            git push
+          }
