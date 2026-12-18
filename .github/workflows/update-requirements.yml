@@ -1,0 +1,21 @@
+name: Auto-generate requirements.txt
+
+on:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate requirements.txt
+        uses: ryan-rozario/pipreqs-action@master
+        with:
+          PROJECT_PATH: .
+          REQUIREMENT_PATH: requirements.txt
+          PROJECT_NAME: udeath
