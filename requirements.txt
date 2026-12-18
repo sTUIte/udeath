@@ -1,0 +1,2 @@
+dateparser==1.5.1
+tzlocal==5.4.5
